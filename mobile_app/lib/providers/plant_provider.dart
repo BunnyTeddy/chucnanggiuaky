@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/plant_model.dart';
-import '../services/api/plant_api_service.dart';
+// import '../services/api/plant_api_service.dart'; // COMMENTED OUT - USING MOCK DATA
 
 class PlantProvider with ChangeNotifier {
-  final PlantApiService _plantApiService = PlantApiService();
+  // final PlantApiService _plantApiService = PlantApiService(); // COMMENTED OUT
 
   List<PlantModel> _plants = [];
   PlantModel? _selectedPlant;
@@ -58,14 +58,18 @@ class PlantProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Load plants for a user
+  // Load plants for a user (MOCK VERSION - NO FIREBASE)
   Future<void> loadPlants(String userId) async {
     try {
       _isLoading = true;
       _error = null;
       notifyListeners();
 
-      _plants = await _plantApiService.getPlantsByUserId(userId);
+      // Simulate network delay
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      // Load mock data instead of Firebase
+      loadMockData();
 
       _isLoading = false;
       notifyListeners();
@@ -76,80 +80,37 @@ class PlantProvider with ChangeNotifier {
     }
   }
 
-  // Add new plant
+  // Add new plant (MOCK VERSION - NO FIREBASE)
   Future<bool> addPlant(PlantModel plant) async {
     try {
       _isLoading = true;
       notifyListeners();
 
-      // 1. Gọi API, API trả về ID cây mới (ví dụ: "abc123xyz")
-      var plantId = await _plantApiService.addPlant(plant);
+      // Simulate network delay
+      await Future.delayed(const Duration(milliseconds: 500));
 
-      // 2. Kiểm tra xem API có trả về ID không
-      if (plantId != null) {
-        
-        // --- ĐÂY LÀ PHẦN SỬA LỖI ---
-        // Dòng cũ của bạn (bị lỗi): _plants.add(plant.copyWith(id: plantId));
-        // Lỗi này xảy ra vì hàm `copyWith` có thể không tồn tại hoặc bị lỗi.
+      // Generate mock ID
+      final plantId = 'mock-plant-${DateTime.now().millisecondsSinceEpoch}';
 
-        // Cách sửa: Tạo một đối tượng PlantModel mới bằng tay
-        // Lấy toàn bộ thông tin từ `plant` (user nhập vào)
-        // NHƯNG cập nhật `id` bằng `plantId` mới từ Firestore
-        final newPlantWithId = PlantModel(
-          id: plantId, // <-- Dùng ID mới từ Firestore
-          userId: plant.userId,
-          name: plant.name,
-          species: plant.species,
-          description: plant.description,
-          imageUrl: plant.imageUrl,
-          plantedDate: plant.plantedDate,
-          // Gán createdAt/updatedAt từ object 'plant' (nếu bạn muốn)
-          // Hoặc gán DateTime.now() mới
-          createdAt: plant.createdAt, 
-          updatedAt: plant.updatedAt,
-        );
+      // Create new plant with ID
+      final newPlantWithId = PlantModel(
+        id: plantId,
+        userId: plant.userId,
+        name: plant.name,
+        species: plant.species,
+        description: plant.description,
+        imageUrl: plant.imageUrl,
+        plantedDate: plant.plantedDate,
+        createdAt: DateTime.now(), 
+        updatedAt: DateTime.now(),
+      );
 
-        // Thêm cây mới (với ID đúng) vào danh sách local
-        _plants.add(newPlantWithId);
-        
-        // --- KẾT THÚC SỬA LỖI ---
-
-        _isLoading = false;
-        notifyListeners();
-        return true; // <-- Trả về TRUE (thành công)
-      } else {
-        // Nếu ApiService vì lý do nào đó trả về null
-        _isLoading = false;
-        notifyListeners();
-        return false; // <-- Trả về FALSE (thất bại)
-      }
-    } catch (e) {
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-      return false; // <-- Trả về FALSE (nếu có lỗi)
-    }
-  }
-
-  // Update plant
-  Future<bool> updatePlant(String plantId, PlantModel plant) async {
-    try {
-      _isLoading = true;
-      notifyListeners();
-
-      var success = await _plantApiService.updatePlant(plantId, plant);
-
-      if (success) {
-        var index = _plants.indexWhere((p) => p.id == plantId);
-        if (index != -1) {
-          _plants[index] = plant;
-        }
-      }
+      // Add to local list
+      _plants.add(newPlantWithId);
 
       _isLoading = false;
       notifyListeners();
-
-      return success;
+      return true;
     } catch (e) {
       _error = e.toString();
       _isLoading = false;
@@ -158,29 +119,50 @@ class PlantProvider with ChangeNotifier {
     }
   }
 
-  // Delete plant
+  // Update plant (MOCK VERSION - NO FIREBASE)
+  Future<bool> updatePlant(String plantId, PlantModel plant) async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      // Simulate network delay
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      var index = _plants.indexWhere((p) => p.id == plantId);
+      if (index != -1) {
+        _plants[index] = plant;
+      }
+
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  // Delete plant (MOCK VERSION - NO FIREBASE)
   Future<bool> deletePlant(String plantId) async {
     try {
-      print('🪴 [DEBUG] deletePlant called with ID: "$plantId"'); // 👀 kiểm tra
       if (plantId.isEmpty) {
-        print('⚠️ [ERROR] Plant ID is empty → cannot delete!');
         return false;
       }
 
       _isLoading = true;
       notifyListeners();
 
-      var success = await _plantApiService.deletePlant(plantId);
+      // Simulate network delay
+      await Future.delayed(const Duration(milliseconds: 500));
 
-      if (success) {
-        _plants.removeWhere((p) => p.id == plantId);
-      }
+      _plants.removeWhere((p) => p.id == plantId);
 
       _isLoading = false;
       notifyListeners();
-      return success;
+      return true;
     } catch (e) {
-      print('🔥 Error in deletePlant: $e');
       _error = e.toString();
       _isLoading = false;
       notifyListeners();
@@ -194,10 +176,15 @@ class PlantProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Search plants
+  // Search plants (MOCK VERSION - NO FIREBASE)
   Future<List<PlantModel>> searchPlants(String userId, String query) async {
     try {
-      return await _plantApiService.searchPlants(userId, query);
+      // Simple local search
+      final lowerQuery = query.toLowerCase();
+      return _plants.where((plant) =>
+        plant.name.toLowerCase().contains(lowerQuery) ||
+        plant.species.toLowerCase().contains(lowerQuery)
+      ).toList();
     } catch (e) {
       _error = e.toString();
       return [];

@@ -13,8 +13,8 @@ void main() async {
   // Ensure Flutter bindings are initialized
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize Firebase
-  await FirebaseService.initialize();
+  // Initialize Firebase - COMMENTED OUT FOR MOCK AUTH
+  // await FirebaseService.initialize();
   
   runApp(
     MultiProvider(

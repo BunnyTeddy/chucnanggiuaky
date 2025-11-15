@@ -6,6 +6,7 @@ import '../widgets/custom_text_field.dart';
 import '../widgets/password_text_field.dart';
 import '../widgets/auth_button.dart';
 import '../widgets/auth_header.dart';
+import '../widgets/forgot_password_dialog.dart';
 
 /// Login Screen - Assigned to: Hoàng Chí Bằng
 /// Task 1.1: Đăng ký, Đăng nhập
@@ -102,14 +103,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                 ),
                 
-                // Forgot password (for future)
+                // Forgot password
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () {
-                      // TODO: Implement forgot password
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Chức năng đang phát triển')),
+                      showDialog(
+                        context: context,
+                        builder: (context) => const ForgotPasswordDialog(),
                       );
                     },
                     child: Text(
